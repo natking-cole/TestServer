@@ -167,17 +167,35 @@ fun Application.configureRouting() {
                 call.respond("User not found!")
             }
         }
-        //may not be okay, idk
-        get("/users/{id}/{pass}"){
-            val user = userDao.getUser(call.parameters["id"]!!.toInt())
-            val pass = call.parameters["pass"]
-            if (user != null){
-                val hash = user.passwordHash
-                val isValid = Password.check(pass, hash).withArgon2()
-                call.respond(isValid)
-            }
-            else{
-                call.respond("User not found!")
+        //may not be okay, idk, isnt okay, do a post
+        post("/users/pass"){
+            try{
+
+                val request = call.receive<LoginRequest>()
+                println("Received request: $request")
+                val user = userDao.getUser(request.id)
+                if(user != null){
+                    val isValid = Password.check(request.password, user.passwordHash).withArgon2()
+                    println("Is password alike?: $isValid")
+                    call.respond(message = isValid)
+                }
+                else{
+                    call.respond("User not found!")
+                }
+
+
+
+
+
+            }catch(e: Exception){
+                e.printStackTrace()
+
+                call.respond(
+                    status = HttpStatusCode.BadRequest,
+                    message = mapOf(
+                        "error" to (e.message ?: "Unknown error")
+                    )
+                )
             }
         }
         get("/reports/{id}"){
