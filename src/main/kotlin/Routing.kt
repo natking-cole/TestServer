@@ -173,7 +173,7 @@ fun Application.configureRouting() {
             val pass = call.parameters["pass"]
             if (user != null){
                 val hash = user.passwordHash
-                val isValid = Password.check(pass, hash)
+                val isValid = Password.check(pass, hash).withArgon2()
                 call.respond(isValid)
             }
             else{
