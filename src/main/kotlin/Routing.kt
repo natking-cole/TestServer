@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.database.DatabaseFactory
+import com.password4j.Password
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -165,7 +166,19 @@ fun Application.configureRouting() {
             else{
                 call.respond("User not found!")
             }
-
+        }
+        //may not be okay, idk
+        get("/users/{id}/{pass}"){
+            val user = userDao.getUser(call.parameters["id"]!!.toInt())
+            val pass = call.parameters["id"]
+            if (user != null){
+                val hash = user.passwordHash
+                val isValid = Password.check(pass, hash)
+                call.respond(isValid)
+            }
+            else{
+                call.respond("User not found!")
+            }
         }
         get("/reports/{id}"){
             val id = call.parameters["id"]!!.toInt()
