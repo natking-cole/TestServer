@@ -170,7 +170,7 @@ fun Application.configureRouting() {
         //may not be okay, idk
         get("/users/{id}/{pass}"){
             val user = userDao.getUser(call.parameters["id"]!!.toInt())
-            val pass = call.parameters["id"]
+            val pass = call.parameters["pass"]
             if (user != null){
                 val hash = user.passwordHash
                 val isValid = Password.check(pass, hash)
