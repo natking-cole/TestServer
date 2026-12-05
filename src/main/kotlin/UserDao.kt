@@ -115,7 +115,7 @@ class UserDao {
 
     }
     suspend fun setReport(reportResponse: ReportResponse) = withContext(Dispatchers.IO) {
-        val sql = "INSERT INTO reports ( date, subject, body, status, user_id) VALUES (?, ?, ?, ?, ?)"
+        val sql = "INSERT INTO reports ( date, subject, body, status, user_id, location) VALUES (?, ?, ?, ?, ?, ?)"
 
         try {
             DatabaseFactory.getConnection().use { connection ->
@@ -125,6 +125,7 @@ class UserDao {
                     statement.setString(3, reportResponse.body)
                     statement.setString(4, reportResponse.status)
                     statement.setInt(5, reportResponse.userId)
+                    statement.setString(6, reportResponse.location)
 
                     statement.executeUpdate()
                 }
