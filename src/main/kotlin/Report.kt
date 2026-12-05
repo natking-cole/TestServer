@@ -8,6 +8,7 @@ data class Report(
     val date: String,
     val subject: String,
     val body: String,
+    val location: String,
     val status: String,
     val userId: Int
 ) {
