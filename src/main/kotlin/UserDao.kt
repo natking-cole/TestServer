@@ -272,6 +272,7 @@ class UserDao {
                                 subject = it.getString("subject"),
                                 status = it.getString("status"),
                                 body = it.getString("body"),
+                                location = it.getString("location"),
                                 userId = it.getInt("user_id"),
                             )
                         )
