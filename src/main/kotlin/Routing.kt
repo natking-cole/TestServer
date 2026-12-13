@@ -61,6 +61,44 @@ fun Application.configureRouting() {
                 }
 
             }
+        get("/admins"){
+            val name = call.request.queryParameters["name"]
+            //val email = call.request.queryParameters["email"]
+            //val phone = call.request.queryParameters["phone"]
+            if(name != null){
+                val user = userDao.getAdminByName(name)
+                if(user != null){
+                    call.respond(user)
+                }
+                else{
+                    call.respond("User not found!")
+                }
+            }
+//            if(email != null){
+//                val user = userDao.getUserByEmail(email)
+//                if(user != null){
+//                    call.respond(user)
+//                }
+//                else{
+//                    call.respond("User not found!")
+//                }
+//            }
+//            if(phone != null){
+//                val user = userDao.getUserByPhone(phone)
+//                if(user != null){
+//                    call.respond(user)
+//                }
+//                else{
+//                    call.respond("User not found!")
+//                }
+//            }
+            else{
+
+                val users = userDao.getAdmins()
+                call.respond(users)
+            }
+
+        }
         post("/users") {
             try {
                 val userResponse = call.receive<UserResponse>()

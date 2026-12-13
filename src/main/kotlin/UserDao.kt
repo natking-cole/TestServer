@@ -44,6 +44,40 @@ class UserDao {
 
             users
         }
+    suspend fun getAdmins(): List<User> =
+        withContext(Dispatchers.IO) {
+
+            val users = mutableListOf<User>()
+
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT id, name, email, phone, passwordHash FROM admins"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        while (it.next()) {
+
+                            users.add(
+                                User(
+                                    id = it.getInt("id"),
+                                    name = it.getString("name"),
+                                    email = it.getString("email"),
+                                    phone = it.getString("phone"),
+                                    passwordHash = it.getString("passwordHash")
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            users
+        }
 
     suspend fun getUser(id: Int): User? =
         withContext(Dispatchers.IO) {
@@ -76,6 +110,7 @@ class UserDao {
             }
             user
         }
+
 
     suspend fun setUser(userResponse: UserResponse) = withContext(Dispatchers.IO) {
         val hash = Password.hash(userResponse.password).withArgon2().result
@@ -194,6 +229,37 @@ class UserDao {
 
                 val statement = connection.prepareStatement(
                     "SELECT id, name, email, phone, passwordHash FROM users WHERE name = $name"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        if (it.next()) {
+                            user = User(
+                                id = it.getInt("id"),
+                                name = it.getString("name"),
+                                email = it.getString("email"),
+                                phone = it.getString("phone"),
+                                passwordHash = it.getString("passwordHash")
+                            )
+                        }
+
+                    }
+                }
+            }
+            user
+        }
+    suspend fun getAdminByName(name: String): User? =
+        withContext(Dispatchers.IO) {
+
+            var user: User? = null
+
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT id, name, email, phone, passwordHash FROM admins WHERE name = $name"
                 )
 
                 statement.use { query ->
