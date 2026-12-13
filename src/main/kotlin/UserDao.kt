@@ -110,7 +110,37 @@ class UserDao {
             }
             user
         }
+    suspend fun getAdmin(id: Int): User? =
+        withContext(Dispatchers.IO) {
 
+            var user: User? = null
+
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT id, name, email, phone, passwordHash FROM admins WHERE id = $id"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        while (it.next()) {
+                            user = User(
+                                id = it.getInt("id"),
+                                name = it.getString("name"),
+                                email = it.getString("email"),
+                                phone = it.getString("phone"),
+                                passwordHash = it.getString("passwordHash")
+                            )
+                        }
+
+                    }
+                }
+            }
+            user
+        }
 
     suspend fun setUser(userResponse: UserResponse) = withContext(Dispatchers.IO) {
         val hash = Password.hash(userResponse.password).withArgon2().result
