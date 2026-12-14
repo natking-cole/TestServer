@@ -260,6 +260,10 @@ fun Application.configureRouting() {
             val userReports = userDao.getUsersReports(id)
             call.respond(userReports)
         }
+        get("/reports"){
+            val reports = userDao.getReports()
+            call.respond(reports)
+        }
         get("/contacts/{id}"){
             val id = call.parameters["id"]!!.toInt()
             val userContacts = userDao.getUsersContacts(id) // works, but should be user contacts
