@@ -180,7 +180,7 @@ class UserDao {
 
     }
     suspend fun setReport(reportResponse: ReportResponse) = withContext(Dispatchers.IO) {
-        val sql = "INSERT INTO reports ( date, subject, body, status, user_id, location) VALUES (?, ?, ?, ?, ?, ?)"
+        val sql = "INSERT INTO reports ( date, subject, body, status, user_id, lat, lon) VALUES (?, ?, ?, ?, ?, ?)"
 
         try {
             DatabaseFactory.getConnection().use { connection ->
@@ -190,7 +190,8 @@ class UserDao {
                     statement.setString(3, reportResponse.body)
                     statement.setString(4, reportResponse.status)
                     statement.setInt(5, reportResponse.userId)
-                    statement.setString(6, reportResponse.location)
+                    statement.setDouble(6, reportResponse.lat)
+                    statement.setDouble(7, reportResponse.lon)
 
                     statement.executeUpdate()
                 }
@@ -369,7 +370,8 @@ class UserDao {
                                 subject = it.getString("subject"),
                                 status = it.getString("status"),
                                 body = it.getString("body"),
-                                location = it.getString("location"),
+                                lat = it.getDouble("lat"),
+                                lon = it.getDouble("lon"),
                                 userId = it.getInt("user_id"),
                             )
                         )
@@ -405,7 +407,8 @@ class UserDao {
                                     subject = it.getString("subject"),
                                     status = it.getString("status"),
                                     body = it.getString("body"),
-                                    location = it.getString("location"),
+                                    lat = it.getDouble("lat"),
+                                    lon = it.getDouble("lon"),
                                     userId = it.getInt("user_id"),
                                 )
                             )
