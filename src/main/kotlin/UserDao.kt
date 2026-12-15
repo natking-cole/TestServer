@@ -219,6 +219,21 @@ class UserDao {
             println("Error in setUser: ${e.message}")
         }
     }
+    suspend fun setReportStatus(id: Int, status: String) = withContext(Dispatchers.IO) {
+
+        val sql = "UPDATE reports SET status = ? WHERE id = $id"
+
+        try {
+            DatabaseFactory.getConnection().use { connection ->
+                connection.prepareStatement(sql).use { statement ->
+                    statement.setString(1, status)
+                    statement.executeUpdate()
+                }
+            }
+        } catch (e: SQLException) {
+            println("Error in setReportStatus: ${e.message}")
+        }
+    }
 
     suspend fun getUserByPhone(phone: String): User? =
         withContext(Dispatchers.IO) {

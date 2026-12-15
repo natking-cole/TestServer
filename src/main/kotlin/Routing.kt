@@ -255,11 +255,33 @@ fun Application.configureRouting() {
                 )
             }
         }
+        post("/reports/{id}/status"){
+            val id = call.parameters["id"]!!.toInt()
+
+            try{
+                val status = call.receive<String>()
+                println("Received status: $status")
+                userDao.setReportStatus(id = id, status = status)
+            }catch(e: Exception){
+                call.respond(
+                    status = HttpStatusCode.BadRequest,
+                    message = mapOf(
+                        "error" to (e.message ?: "Unknown error")
+                    )
+                )
+            }
+        }
         get("/reports/{id}"){
             val id = call.parameters["id"]!!.toInt()
             val userReports = userDao.getUsersReports(id)
             call.respond(userReports)
         }
+        get("/reports/{id}"){
+            val id = call.parameters["id"]!!.toInt()
+            val userReports = userDao.getUsersReports(id)
+            call.respond(userReports)
+        }
+
         get("/reports"){
             val reports = userDao.getReports()
             call.respond(reports)
