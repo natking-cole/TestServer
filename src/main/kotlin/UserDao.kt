@@ -180,7 +180,7 @@ class UserDao {
 
     }
     suspend fun setReport(reportResponse: ReportResponse) = withContext(Dispatchers.IO) {
-        val sql = "INSERT INTO reports ( date, subject, body, status, userId, lat, lon) VALUES (?, ?, ?, ?, ?, ?)"
+        val sql = "INSERT INTO reports ( date, subject, body, status, userId, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?)"
 
         try {
             DatabaseFactory.getConnection().use { connection ->
