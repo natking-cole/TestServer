@@ -180,7 +180,7 @@ class UserDao {
 
     }
     suspend fun setReport(reportResponse: ReportResponse) = withContext(Dispatchers.IO) {
-        val sql = "INSERT INTO reports ( date, subject, body, status, user_id, lat, lon) VALUES (?, ?, ?, ?, ?, ?)"
+        val sql = "INSERT INTO reports ( date, subject, body, status, userId, lat, lon) VALUES (?, ?, ?, ?, ?, ?)"
 
         try {
             DatabaseFactory.getConnection().use { connection ->
@@ -353,7 +353,7 @@ class UserDao {
         DatabaseFactory.getConnection().use { connection ->
 
             val statement = connection.prepareStatement(
-                "SELECT * FROM reports WHERE user_id = $id"
+                "SELECT * FROM reports WHERE userId = $id"
             )
 
             statement.use { query ->
@@ -409,7 +409,7 @@ class UserDao {
                                     body = it.getString("body"),
                                     lat = it.getDouble("lat"),
                                     lon = it.getDouble("lon"),
-                                    userId = it.getInt("user_id"),
+                                    userId = it.getInt("userId"),
                                 )
                             )
                         }
