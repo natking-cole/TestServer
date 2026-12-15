@@ -372,7 +372,7 @@ class UserDao {
                                 body = it.getString("body"),
                                 lat = it.getDouble("lat"),
                                 lon = it.getDouble("lon"),
-                                userId = it.getInt("user_id"),
+                                userId = it.getInt("userId"),
                             )
                         )
                     }
