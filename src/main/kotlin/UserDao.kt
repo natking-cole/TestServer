@@ -163,12 +163,13 @@ class UserDao {
     }
     suspend fun deleteUser(id: Int) = withContext(Dispatchers.IO) {
 
-        val sql = "DELETE * FROM users WHERE id = $id"
+        val sql = "DELETE FROM users WHERE id = ?"
 
         try {
             DatabaseFactory.getConnection().use { connection ->
                 connection.prepareStatement(sql).use { statement ->
-                    statement.executeUpdate()
+                    statement.setInt(1, id)
+                    val rowsAffected = statement.executeUpdate()
                 }
             }
         } catch (e: SQLException) {
