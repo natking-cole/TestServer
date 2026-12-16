@@ -163,365 +163,395 @@ class UserDao {
     }
     suspend fun deleteUser(id: Int) = withContext(Dispatchers.IO) {
 
-        val sql = "DELETE FROM users WHERE id = ?"
+        val userSql = "DELETE FROM users WHERE id = ?"
+        val reportSql = "DELETE FROM reports WHERE userId = ?"
+        val contactSql = "DELETE FROM emergency_contacts WHERE user_id = ?"
+        val nullForeigns = "UPDATE emergency_contacts SET trusted_id = NULL WHERE trusted_id = ?"
 
-        try {
-            DatabaseFactory.getConnection().use { connection ->
-                connection.prepareStatement(sql).use { statement ->
-                    statement.setInt(1, id)
-                    val rowsAffected = statement.executeUpdate()
-                }
-            }
-        } catch (e: SQLException) {
-            println("Error in setUser: ${e.message}")
-        }
-
-    }
-    suspend fun setContact(contactResponse: ContactResponse) = withContext(Dispatchers.IO) {
-        val sql = "INSERT INTO emergency_contacts (user_id, number, name, trusted_id) VALUES (?, ?, ?, ?)"
-
-        try {
-            DatabaseFactory.getConnection().use { connection ->
-                connection.prepareStatement(sql).use { statement ->
-                    statement.setInt(1, contactResponse.user_id)
-                    statement.setString(2, contactResponse.number)
-                    statement.setString(3, contactResponse.name)
-                    statement.setObject(4, contactResponse.trusted_id)
-                    statement.executeUpdate()
-                }
-            }
-        } catch (e: SQLException) {
-            println("Error in setContact: ${e.message}")
-        }
-
-    }
-    suspend fun setReport(reportResponse: ReportResponse) = withContext(Dispatchers.IO) {
-        val sql = "INSERT INTO reports ( date, subject, body, status, userId, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?)"
-
-        try {
-            DatabaseFactory.getConnection().use { connection ->
-                connection.prepareStatement(sql).use { statement ->
-                    statement.setString(1, reportResponse.date)
-                    statement.setString(2, reportResponse.subject)
-                    statement.setString(3, reportResponse.body)
-                    statement.setString(4, reportResponse.status)
-                    statement.setInt(5, reportResponse.userId)
-                    statement.setDouble(6, reportResponse.lat)
-                    statement.setDouble(7, reportResponse.lon)
-
-                    statement.executeUpdate()
-                }
-            }
-        } catch (e: SQLException) {
-            println("Error in setReport: ${e.message}")
-        }
-
-    }
-    //excludes password
-    suspend fun updateUser(user: User) = withContext(Dispatchers.IO) {
-
-        val sql = "UPDATE users SET name = ?, email = ?, phone = ? WHERE id = ${user.id}"
-
-        try {
-            DatabaseFactory.getConnection().use { connection ->
-                connection.prepareStatement(sql).use { statement ->
-                    statement.setString(1, user.name)
-                    statement.setString(2, user.email)
-                    statement.setString(3, user.phone)
-                    statement.executeUpdate()
-                }
-            }
-        } catch (e: SQLException) {
-            println("Error in setUser: ${e.message}")
-        }
-    }
-    suspend fun getReports(): List<Report> =
-        withContext(Dispatchers.IO) {
-
-            val reports = mutableListOf<Report>()
-
-            DatabaseFactory.getConnection().use { connection ->
-
-                val statement = connection.prepareStatement(
-                    "SELECT * FROM reports"
-                )
-
-                statement.use { query ->
-
-                    val result = query.executeQuery()
-
-                    result.use {
-                        while (it.next()) {
-
-                            reports.add(
-                                Report(
-                                    id = it.getInt("id"),
-                                    date = it.getString("date"),
-                                    subject = it.getString("subject"),
-                                    status = it.getString("status"),
-                                    body = it.getString("body"),
-                                    lat = it.getDouble("lat"),
-                                    lon = it.getDouble("lon"),
-                                    userId = it.getInt("userId"),
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-
-            reports
-        }
-    suspend fun setReportStatus(id: Int, status: String) = withContext(Dispatchers.IO) {
-
-        val sql = "UPDATE reports SET status = ? WHERE id = $id"
-
-        try {
-            DatabaseFactory.getConnection().use { connection ->
-                connection.prepareStatement(sql).use { statement ->
-                    statement.setString(1, status)
-                    statement.executeUpdate()
-                }
-            }
-        } catch (e: SQLException) {
-            println("Error in setReportStatus: ${e.message}")
-        }
-    }
-
-    suspend fun getUserByPhone(phone: String): User? =
-        withContext(Dispatchers.IO) {
-
-            var user: User? = null
-
-            DatabaseFactory.getConnection().use { connection ->
-
-                val statement = connection.prepareStatement(
-                    "SELECT id, name, email, phone, passwordHash FROM users WHERE phone = $phone"
-                )
-
-                statement.use { query ->
-
-                    val result = query.executeQuery()
-
-                    result.use {
-                        if (it.next()) {
-                            user = User(
-                                id = it.getInt("id"),
-                                name = it.getString("name"),
-                                email = it.getString("email"),
-                                phone = it.getString("phone"),
-                                passwordHash = it.getString("passwordHash")
-                            )
-                        }
-
-                    }
-                }
-            }
-            user
-        }
-    suspend fun getUserByName(name: String): User? =
-        withContext(Dispatchers.IO) {
-
-            var user: User? = null
-
-            DatabaseFactory.getConnection().use { connection ->
-
-                val statement = connection.prepareStatement(
-                    "SELECT id, name, email, phone, passwordHash FROM users WHERE name = $name"
-                )
-
-                statement.use { query ->
-
-                    val result = query.executeQuery()
-
-                    result.use {
-                        if (it.next()) {
-                            user = User(
-                                id = it.getInt("id"),
-                                name = it.getString("name"),
-                                email = it.getString("email"),
-                                phone = it.getString("phone"),
-                                passwordHash = it.getString("passwordHash")
-                            )
-                        }
-
-                    }
-                }
-            }
-            user
-        }
-    suspend fun getAdminByName(name: String): User? =
-        withContext(Dispatchers.IO) {
-
-            var user: User? = null
-
-            DatabaseFactory.getConnection().use { connection ->
-
-                val statement = connection.prepareStatement(
-                    "SELECT id, name, email, phone, passwordHash FROM admins WHERE name = $name"
-                )
-
-                statement.use { query ->
-
-                    val result = query.executeQuery()
-
-                    result.use {
-                        if (it.next()) {
-                            user = User(
-                                id = it.getInt("id"),
-                                name = it.getString("name"),
-                                email = it.getString("email"),
-                                phone = it.getString("phone"),
-                                passwordHash = it.getString("passwordHash")
-                            )
-                        }
-
-                    }
-                }
-            }
-            user
-        }
-    suspend fun getUserByEmail(email: String): User? =
-        withContext(Dispatchers.IO) {
-
-            var user: User? = null
-
-            DatabaseFactory.getConnection().use { connection ->
-
-                val statement = connection.prepareStatement(
-                    "SELECT id, name, email, phone, passwordHash FROM users WHERE email = $email"
-                )
-
-                statement.use { query ->
-
-                    val result = query.executeQuery()
-
-                    result.use {
-                        if (it.next()) {
-                            user = User(
-                                id = it.getInt("id"),
-                                name = it.getString("name"),
-                                email = it.getString("email"),
-                                phone = it.getString("phone"),
-                                passwordHash = it.getString("passwordHash")
-                            )
-                        }
-
-                    }
-                }
-            }
-            user
-        }
-
-    suspend fun getUsersReports(id: Int): List<Report> =
-    withContext(Dispatchers.IO) {
-
-        val reports = mutableListOf<Report>()
 
         DatabaseFactory.getConnection().use { connection ->
-
-            val statement = connection.prepareStatement(
-                "SELECT * FROM reports WHERE userId = $id"
-            )
-
-            statement.use { query ->
-
-                val result = query.executeQuery()
-
-                result.use {
-                    while (it.next()) {
-
-                        reports.add(
-                            Report(
-                                id = it.getInt("id"),
-                                date = it.getString("date"),
-                                subject = it.getString("subject"),
-                                status = it.getString("status"),
-                                body = it.getString("body"),
-                                lat = it.getDouble("lat"),
-                                lon = it.getDouble("lon"),
-                                userId = it.getInt("userId"),
-                            )
-                        )
-                    }
+            connection.autoCommit = false
+            try {
+                //null the foreigns
+                connection.prepareStatement(nullForeigns).use { statement ->
+                    statement.setInt(1, id)
+                    statement.executeUpdate()
                 }
+                //delete any of their contacts
+                connection.prepareStatement(contactSql).use { statement ->
+                    statement.setInt(1, id)
+                    statement.executeUpdate()
+                }
+                //delete reports
+                connection.prepareStatement(reportSql).use { statement ->
+                    statement.setInt(1, id)
+                    statement.executeUpdate()
+                }
+                //delete user
+                connection.prepareStatement(userSql).use { statement ->
+                    statement.setInt(1, id)
+                    val rowsAffected = statement.executeUpdate()
+
+                    connection.commit()
+                }
+            } catch (e: SQLException) {
+                println("Error in deletingUser: ${e.message}")
             }
         }
-
-        reports
     }
-    suspend fun getActiveReports(): List<Report> =
-        withContext(Dispatchers.IO) {
+        suspend fun setContact(contactResponse: ContactResponse) = withContext(Dispatchers.IO) {
+            val sql = "INSERT INTO emergency_contacts (user_id, number, name, trusted_id) VALUES (?, ?, ?, ?)"
 
-            val reports = mutableListOf<Report>()
+            try {
+                DatabaseFactory.getConnection().use { connection ->
+                    connection.prepareStatement(sql).use { statement ->
+                        statement.setInt(1, contactResponse.user_id)
+                        statement.setString(2, contactResponse.number)
+                        statement.setString(3, contactResponse.name)
+                        statement.setObject(4, contactResponse.trusted_id)
+                        statement.executeUpdate()
+                    }
+                }
+            } catch (e: SQLException) {
+                println("Error in setContact: ${e.message}")
+            }
 
-            DatabaseFactory.getConnection().use { connection ->
+        }
 
-                val statement = connection.prepareStatement(
-                    "SELECT * FROM reports WHERE status = 'ACTIVE'"
-                )
+        suspend fun setReport(reportResponse: ReportResponse) = withContext(Dispatchers.IO) {
+            val sql =
+                "INSERT INTO reports ( date, subject, body, status, userId, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?)"
 
-                statement.use { query ->
+            try {
+                DatabaseFactory.getConnection().use { connection ->
+                    connection.prepareStatement(sql).use { statement ->
+                        statement.setString(1, reportResponse.date)
+                        statement.setString(2, reportResponse.subject)
+                        statement.setString(3, reportResponse.body)
+                        statement.setString(4, reportResponse.status)
+                        statement.setInt(5, reportResponse.userId)
+                        statement.setDouble(6, reportResponse.lat)
+                        statement.setDouble(7, reportResponse.lon)
 
-                    val result = query.executeQuery()
+                        statement.executeUpdate()
+                    }
+                }
+            } catch (e: SQLException) {
+                println("Error in setReport: ${e.message}")
+            }
 
-                    result.use {
-                        while (it.next()) {
+        }
 
-                            reports.add(
-                                Report(
+        //excludes password
+        suspend fun updateUser(user: User) = withContext(Dispatchers.IO) {
+
+            val sql = "UPDATE users SET name = ?, email = ?, phone = ? WHERE id = ${user.id}"
+
+            try {
+                DatabaseFactory.getConnection().use { connection ->
+                    connection.prepareStatement(sql).use { statement ->
+                        statement.setString(1, user.name)
+                        statement.setString(2, user.email)
+                        statement.setString(3, user.phone)
+                        statement.executeUpdate()
+                    }
+                }
+            } catch (e: SQLException) {
+                println("Error in setUser: ${e.message}")
+            }
+        }
+
+        suspend fun getReports(): List<Report> =
+            withContext(Dispatchers.IO) {
+
+                val reports = mutableListOf<Report>()
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT * FROM reports"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            while (it.next()) {
+
+                                reports.add(
+                                    Report(
+                                        id = it.getInt("id"),
+                                        date = it.getString("date"),
+                                        subject = it.getString("subject"),
+                                        status = it.getString("status"),
+                                        body = it.getString("body"),
+                                        lat = it.getDouble("lat"),
+                                        lon = it.getDouble("lon"),
+                                        userId = it.getInt("userId"),
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+
+                reports
+            }
+
+        suspend fun setReportStatus(id: Int, status: String) = withContext(Dispatchers.IO) {
+
+            val sql = "UPDATE reports SET status = ? WHERE id = $id"
+
+            try {
+                DatabaseFactory.getConnection().use { connection ->
+                    connection.prepareStatement(sql).use { statement ->
+                        statement.setString(1, status)
+                        statement.executeUpdate()
+                    }
+                }
+            } catch (e: SQLException) {
+                println("Error in setReportStatus: ${e.message}")
+            }
+        }
+
+        suspend fun getUserByPhone(phone: String): User? =
+            withContext(Dispatchers.IO) {
+
+                var user: User? = null
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT id, name, email, phone, passwordHash FROM users WHERE phone = $phone"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            if (it.next()) {
+                                user = User(
                                     id = it.getInt("id"),
-                                    date = it.getString("date"),
-                                    subject = it.getString("subject"),
-                                    status = it.getString("status"),
-                                    body = it.getString("body"),
-                                    lat = it.getDouble("lat"),
-                                    lon = it.getDouble("lon"),
-                                    userId = it.getInt("userId"),
-                                )
-                            )
-                        }
-                    }
-                }
-
-            }
-
-            reports
-        }
-
-    suspend fun getUsersContacts(id: Int): List<Contact> =
-        withContext(Dispatchers.IO) {
-
-            val contacts = mutableListOf<Contact>()
-
-            DatabaseFactory.getConnection().use { connection ->
-
-                val statement = connection.prepareStatement(
-                    "SELECT * FROM emergency_contacts WHERE user_id = $id"
-                )
-
-                statement.use { query ->
-
-                    val result = query.executeQuery()
-
-                    result.use {
-                        while (it.next()) {
-
-                            contacts.add(
-                                Contact(
-                                    entry_id = it.getInt("entry_id"),
-                                    user_id = it.getInt("user_id"),
-                                    number = it.getString("number"),
                                     name = it.getString("name"),
-                                    trusted_id = it.getInt("trusted_id")
+                                    email = it.getString("email"),
+                                    phone = it.getString("phone"),
+                                    passwordHash = it.getString("passwordHash")
                                 )
-                            )
+                            }
+
                         }
                     }
                 }
+                user
             }
 
-            contacts
-        }
+        suspend fun getUserByName(name: String): User? =
+            withContext(Dispatchers.IO) {
 
-}
+                var user: User? = null
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT id, name, email, phone, passwordHash FROM users WHERE name = $name"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            if (it.next()) {
+                                user = User(
+                                    id = it.getInt("id"),
+                                    name = it.getString("name"),
+                                    email = it.getString("email"),
+                                    phone = it.getString("phone"),
+                                    passwordHash = it.getString("passwordHash")
+                                )
+                            }
+
+                        }
+                    }
+                }
+                user
+            }
+
+        suspend fun getAdminByName(name: String): User? =
+            withContext(Dispatchers.IO) {
+
+                var user: User? = null
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT id, name, email, phone, passwordHash FROM admins WHERE name = $name"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            if (it.next()) {
+                                user = User(
+                                    id = it.getInt("id"),
+                                    name = it.getString("name"),
+                                    email = it.getString("email"),
+                                    phone = it.getString("phone"),
+                                    passwordHash = it.getString("passwordHash")
+                                )
+                            }
+
+                        }
+                    }
+                }
+                user
+            }
+
+        suspend fun getUserByEmail(email: String): User? =
+            withContext(Dispatchers.IO) {
+
+                var user: User? = null
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT id, name, email, phone, passwordHash FROM users WHERE email = $email"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            if (it.next()) {
+                                user = User(
+                                    id = it.getInt("id"),
+                                    name = it.getString("name"),
+                                    email = it.getString("email"),
+                                    phone = it.getString("phone"),
+                                    passwordHash = it.getString("passwordHash")
+                                )
+                            }
+
+                        }
+                    }
+                }
+                user
+            }
+
+        suspend fun getUsersReports(id: Int): List<Report> =
+            withContext(Dispatchers.IO) {
+
+                val reports = mutableListOf<Report>()
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT * FROM reports WHERE userId = $id"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            while (it.next()) {
+
+                                reports.add(
+                                    Report(
+                                        id = it.getInt("id"),
+                                        date = it.getString("date"),
+                                        subject = it.getString("subject"),
+                                        status = it.getString("status"),
+                                        body = it.getString("body"),
+                                        lat = it.getDouble("lat"),
+                                        lon = it.getDouble("lon"),
+                                        userId = it.getInt("userId"),
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+
+                reports
+            }
+
+        suspend fun getActiveReports(): List<Report> =
+            withContext(Dispatchers.IO) {
+
+                val reports = mutableListOf<Report>()
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT * FROM reports WHERE status = 'ACTIVE'"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            while (it.next()) {
+
+                                reports.add(
+                                    Report(
+                                        id = it.getInt("id"),
+                                        date = it.getString("date"),
+                                        subject = it.getString("subject"),
+                                        status = it.getString("status"),
+                                        body = it.getString("body"),
+                                        lat = it.getDouble("lat"),
+                                        lon = it.getDouble("lon"),
+                                        userId = it.getInt("userId"),
+                                    )
+                                )
+                            }
+                        }
+                    }
+
+                }
+
+                reports
+            }
+
+        suspend fun getUsersContacts(id: Int): List<Contact> =
+            withContext(Dispatchers.IO) {
+
+                val contacts = mutableListOf<Contact>()
+
+                DatabaseFactory.getConnection().use { connection ->
+
+                    val statement = connection.prepareStatement(
+                        "SELECT * FROM emergency_contacts WHERE user_id = $id"
+                    )
+
+                    statement.use { query ->
+
+                        val result = query.executeQuery()
+
+                        result.use {
+                            while (it.next()) {
+
+                                contacts.add(
+                                    Contact(
+                                        entry_id = it.getInt("entry_id"),
+                                        user_id = it.getInt("user_id"),
+                                        number = it.getString("number"),
+                                        name = it.getString("name"),
+                                        trusted_id = it.getInt("trusted_id")
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+
+                contacts
+            }
+    }
