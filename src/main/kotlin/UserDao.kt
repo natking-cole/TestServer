@@ -440,9 +440,9 @@ class UserDao {
             val reports = mutableListOf<Report>()
 
             DatabaseFactory.getConnection().use { connection ->
-                val active = "ACTIVE"
+
                 val statement = connection.prepareStatement(
-                    "SELECT * FROM reports WHERE status = $active"
+                    "SELECT * FROM reports WHERE status = 'ACTIVE'"
                 )
 
                 statement.use { query ->
