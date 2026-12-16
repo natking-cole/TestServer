@@ -255,6 +255,10 @@ fun Application.configureRouting() {
                 )
             }
         }
+        get("/reports/status"){
+            val activeReports: List<Report> = userDao.getActiveReports()
+            call.respond(activeReports)
+        }
         post("/reports/{id}/status"){
             val id = call.parameters["id"]!!.toInt()
 

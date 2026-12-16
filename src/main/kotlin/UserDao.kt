@@ -219,6 +219,43 @@ class UserDao {
             println("Error in setUser: ${e.message}")
         }
     }
+    suspend fun getReports(): List<Report> =
+        withContext(Dispatchers.IO) {
+
+            val reports = mutableListOf<Report>()
+
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT * FROM reports"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        while (it.next()) {
+
+                            reports.add(
+                                Report(
+                                    id = it.getInt("id"),
+                                    date = it.getString("date"),
+                                    subject = it.getString("subject"),
+                                    status = it.getString("status"),
+                                    body = it.getString("body"),
+                                    lat = it.getDouble("lat"),
+                                    lon = it.getDouble("lon"),
+                                    userId = it.getInt("userId"),
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            reports
+        }
     suspend fun setReportStatus(id: Int, status: String) = withContext(Dispatchers.IO) {
 
         val sql = "UPDATE reports SET status = ? WHERE id = $id"
@@ -397,15 +434,15 @@ class UserDao {
 
         reports
     }
-    suspend fun getReports(): List<Report> =
+    suspend fun getActiveReports(): List<Report> =
         withContext(Dispatchers.IO) {
 
             val reports = mutableListOf<Report>()
 
             DatabaseFactory.getConnection().use { connection ->
-
+                val active = "ACTIVE"
                 val statement = connection.prepareStatement(
-                    "SELECT * FROM reports"
+                    "SELECT * FROM reports WHERE status = $active"
                 )
 
                 statement.use { query ->
@@ -430,6 +467,7 @@ class UserDao {
                         }
                     }
                 }
+
             }
 
             reports
