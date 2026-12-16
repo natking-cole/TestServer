@@ -99,6 +99,11 @@ fun Application.configureRouting() {
             }
 
         }
+        post("/users/{id}/delete"){
+            val id = call.parameters["id"]!!.toInt()
+
+            userDao.deleteUser(id)
+        }
         post("/users") {
             try {
                 val userResponse = call.receive<UserResponse>()

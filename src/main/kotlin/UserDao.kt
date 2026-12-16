@@ -161,6 +161,21 @@ class UserDao {
         }
 
     }
+    suspend fun deleteUser(id: Int) = withContext(Dispatchers.IO) {
+
+        val sql = "DELETE * FROM users WHERE id = $id"
+
+        try {
+            DatabaseFactory.getConnection().use { connection ->
+                connection.prepareStatement(sql).use { statement ->
+                    statement.executeUpdate()
+                }
+            }
+        } catch (e: SQLException) {
+            println("Error in setUser: ${e.message}")
+        }
+
+    }
     suspend fun setContact(contactResponse: ContactResponse) = withContext(Dispatchers.IO) {
         val sql = "INSERT INTO emergency_contacts (user_id, number, name, trusted_id) VALUES (?, ?, ?, ?)"
 
