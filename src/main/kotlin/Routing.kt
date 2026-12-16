@@ -101,8 +101,13 @@ fun Application.configureRouting() {
         }
         post("/users/{id}/delete"){
             val id = call.parameters["id"]!!.toInt()
+            try{
+                userDao.deleteUser(id)
+            }
+            catch(e: Exception){
+                call.respond("User deletion failed!")
+            }
 
-            userDao.deleteUser(id)
         }
         post("/users") {
             try {
