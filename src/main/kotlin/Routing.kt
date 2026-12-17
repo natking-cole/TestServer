@@ -61,6 +61,29 @@ fun Application.configureRouting() {
                 }
 
             }
+        post("/requests/{userId}/{friendId}"){
+            val userId = call.parameters["userId"]!!.toInt()
+            val friendId = call.parameters["friendId"]!!.toInt()
+            val approve = call.request.queryParameters["approve"]?.toBooleanStrictOrNull()
+            val cancel = call.request.queryParameters["cancel"]?.toBooleanStrictOrNull()
+            if(approve != null && approve){
+                userDao.approveRequest(FriendRequest(userId = userId, friendId = friendId))
+                call.respond(message = "successful request approved")
+            }
+            else if(approve != null){
+                userDao.declineRequest(FriendRequest(userId = userId, friendId = friendId))
+                call.respond(message = "successful request declined")
+            }
+            else if(cancel != null && cancel){
+                userDao.cancelRequest(FriendRequest(userId = userId, friendId = friendId))
+                call.respond(message = "successful request canceled")
+            }
+            else{
+                userDao.createRequest(FriendRequest(userId = userId, friendId = friendId))
+                call.respond(message = "successful request created")
+            }
+
+        }
         get("/admins"){
             val name = call.request.queryParameters["name"]
             //val email = call.request.queryParameters["email"]

@@ -195,7 +195,11 @@ class UserDao {
                     connection.commit()
                 }
             } catch (e: SQLException) {
+                connection.rollback()
                 println("Error in deletingUser: ${e.message}")
+            }
+            finally {
+                connection.autoCommit = true
             }
         }
     }
@@ -554,4 +558,84 @@ class UserDao {
 
                 contacts
             }
+    suspend fun approveRequest(friendRequest: FriendRequest) = withContext(Dispatchers.IO) {
+        val updateStatus = "UPDATE friend_requests SET status = ? WHERE userId = ? AND friendId = ?"
+        val addFriend = "INSERT INTO friends(userId, friendId) VALUES(?, ?), (?, ?)"
+        DatabaseFactory.getConnection().use { connection ->
+            connection.autoCommit = false
+            try {
+                connection.prepareStatement(updateStatus).use { statement ->
+                    statement.setString(1, "ACCEPTED")
+                    statement.setInt(2, friendRequest.userId)
+                    statement.setInt(3, friendRequest.friendId)
+                    statement.executeUpdate()
+                }
+                connection.prepareStatement(addFriend).use { statement ->
+                    statement.setInt(1, friendRequest.userId)
+                    statement.setInt(2, friendRequest.friendId)
+                    statement.setInt(3, friendRequest.friendId)
+                    statement.setInt(4, friendRequest.userId)
+                    statement.executeUpdate()
+                }
+
+                connection.commit()
+            } catch (e: SQLException) {
+                connection.rollback()
+                println("Error in approveRequest: ${e.message}")
+            }
+            finally {
+                connection.autoCommit = true
+            }
+        }
     }
+        suspend fun declineRequest(friendRequest: FriendRequest) = withContext(Dispatchers.IO) {
+            val updateStatus = "UPDATE friend_requests SET status = ? WHERE userId = ? AND friendId = ?"
+            DatabaseFactory.getConnection().use { connection ->
+                try {
+                    connection.prepareStatement(updateStatus).use { statement ->
+                        statement.setString(1, "DECLINED")
+                        statement.setInt(2, friendRequest.userId)
+                        statement.setInt(3, friendRequest.friendId)
+                        statement.executeUpdate()
+                    }
+                } catch (e: SQLException) {
+                    println("Error in declineRequest: ${e.message}")
+                }
+            }
+        }
+    suspend fun cancelRequest(friendRequest: FriendRequest) = withContext(Dispatchers.IO) {
+        val sql = "DELETE FROM friend_requests WHERE userId = ? AND friendId = ?"
+        DatabaseFactory.getConnection().use { connection ->
+            try {
+                connection.prepareStatement(sql).use { statement ->
+                    statement.setInt(1, friendRequest.userId)
+                    statement.setInt(2, friendRequest.friendId)
+                    statement.executeUpdate()
+                }
+            } catch (e: SQLException) {
+                println("Error in cancelRequest: ${e.message}")
+            }
+        }
+    }
+    suspend fun createRequest(friendRequest: FriendRequest) = withContext(Dispatchers.IO) {
+        val sql = "INSERT INTO friend_requests(userId, friendId, status) VALUES(?, ?, ?)"
+        DatabaseFactory.getConnection().use { connection ->
+            try {
+                connection.prepareStatement(sql).use { statement ->
+                    statement.setInt(1, friendRequest.userId)
+                    statement.setInt(2, friendRequest.friendId)
+                    statement.setString(3, "PENDING")
+                    statement.executeUpdate()
+                }
+            } catch (e: SQLException) {
+                println("Error in createRequest: ${e.message}")
+            }
+        }
+    }
+    }
+
+
+
+
+
+
