@@ -632,7 +632,7 @@ class UserDao {
             }
         }
     }
-    suspend fun getIncomingRequests(id: Int): List<FriendRequest> =
+    suspend fun getOutgoingRequests(id: Int): List<FriendRequest> =
         withContext(Dispatchers.IO) {
 
             val requests = mutableListOf<FriendRequest>()
@@ -663,7 +663,7 @@ class UserDao {
 
             requests
         }
-    suspend fun getOutgoingRequests(id: Int): List<FriendRequest> =
+    suspend fun getIncomingRequests(id: Int): List<FriendRequest> =
         withContext(Dispatchers.IO) {
 
             val requests = mutableListOf<FriendRequest>()
