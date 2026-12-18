@@ -632,6 +632,106 @@ class UserDao {
             }
         }
     }
+    suspend fun getIncomingRequests(id: Int): List<FriendRequest> =
+        withContext(Dispatchers.IO) {
+
+            val requests = mutableListOf<FriendRequest>()
+
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT * FROM friend_requests WHERE friendId = $id AND status = 'PENDING'"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        while (it.next()) {
+                            requests.add(
+                                FriendRequest(
+                                    userId = it.getInt("userId"),
+                                    friendId = it.getInt("friendId"),
+                                    status = it.getString("status")
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            requests
+        }
+    suspend fun getOutgoingRequests(id: Int): List<FriendRequest> =
+        withContext(Dispatchers.IO) {
+
+            val requests = mutableListOf<FriendRequest>()
+
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT * FROM friend_requests WHERE userId = $id AND status = 'PENDING'"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        while (it.next()) {
+                            requests.add(
+                                FriendRequest(
+                                    userId = it.getInt("userId"),
+                                    friendId = it.getInt("friendId"),
+                                    status = it.getString("status")
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            requests
+        }
+    suspend fun getFriends(id: Int): List<User> =
+        withContext(Dispatchers.IO) {
+
+            val friends = mutableListOf<User>()
+
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT * " +
+                            "FROM users u " +
+                            "JOIN friends f ON u.id = f.friendId " +
+                            "WHERE f.userId = $id"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        while (it.next()) {
+                            friends.add(
+                                User(
+                                    id = it.getInt("id"),
+                                    name = it.getString("name"),
+                                    email = it.getString("email"),
+                                    phone = it.getString("phone"),
+                                    passwordHash = "NULL"
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            friends
+        }
+
+
     }
 
 

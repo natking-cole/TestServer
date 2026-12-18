@@ -61,6 +61,20 @@ fun Application.configureRouting() {
                 }
 
             }
+        get("/friends/get/{id}"){
+            val userId = call.parameters["id"]!!.toInt()
+            val direction = call.request.queryParameters["direction"].toString() //incoming, outgoing
+
+            if(direction == "outgoing"){
+                call.respond(userDao.getOutgoingRequests(userId))
+            }
+            else if(direction == "incoming"){
+                call.respond(userDao.getIncomingRequests(userId))
+            }
+            else{
+                call.respond(userDao.getFriends(userId))
+            }
+        }
         post("/requests/{userId}/{friendId}"){
             val userId = call.parameters["userId"]!!.toInt()
             val friendId = call.parameters["friendId"]!!.toInt()
