@@ -594,6 +594,31 @@ class UserDao {
 
                 contacts
             }
+    suspend fun getUserLocation(id: Int): Location? =
+        withContext(Dispatchers.IO) {
+
+            var userLocation: Location? = null
+            DatabaseFactory.getConnection().use { connection ->
+
+                val statement = connection.prepareStatement(
+                    "SELECT * FROM user_locations WHERE userId = $id"
+                )
+
+                statement.use { query ->
+
+                    val result = query.executeQuery()
+
+                    result.use {
+                        userLocation = Location(
+                            lat = result.getDouble("lat"),
+                            lon = result.getDouble("lon")
+                        )
+                    }
+                }
+            }
+
+            userLocation
+        }
     suspend fun approveRequest(friendRequest: FriendRequest) = withContext(Dispatchers.IO) {
         val updateStatus = "UPDATE friend_requests SET status = ? WHERE userId = ? AND friendId = ?"
         val addFriend = "INSERT INTO friends(userId, friendId) VALUES(?, ?), (?, ?)"

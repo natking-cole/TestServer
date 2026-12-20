@@ -74,7 +74,11 @@ fun Application.configureRouting() {
                 userDao.updateLocation(id, lat, lon)
                 call.respond("Location set for $id : $lat, $lon")
             }
-
+        }
+        get("/location/{id}"){
+            val id = call.parameters["id"]!!.toInt()
+            val location = userDao.getUserLocation(id)
+            call.respond(location as Any) //?
         }
         get("/friends/get/{id}"){
             val userId = call.parameters["id"]!!.toInt()
