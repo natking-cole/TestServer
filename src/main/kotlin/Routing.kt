@@ -61,6 +61,21 @@ fun Application.configureRouting() {
                 }
 
             }
+        post("/{id}/location"){
+            val id = call.parameters["id"]!!.toInt()
+            val lat = call.request.queryParameters["lat"]!!.toDouble()
+            val lon = call.request.queryParameters["lon"]!!.toDouble()
+            val initial = call.request.queryParameters["initial"]!!.toBooleanStrict()
+
+            if(initial){
+                userDao.createUserLocation(id, lat, lon)
+                call.respond("Location created for $id : $lat, $lon")
+            }else{
+                userDao.updateLocation(id, lat, lon)
+                call.respond("Location set for $id : $lat, $lon")
+            }
+
+        }
         get("/friends/get/{id}"){
             val userId = call.parameters["id"]!!.toInt()
             val direction = call.request.queryParameters["direction"]

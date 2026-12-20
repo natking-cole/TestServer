@@ -141,6 +141,22 @@ class UserDao {
             }
             user
         }
+    suspend fun createUserLocation(id: Int, lat: Double, lon: Double) = withContext(Dispatchers.IO) {
+        val sql = "INSERT INTO user_locations (userId, lat, lon) VALUES (?, ?, ?)"
+
+        try {
+            DatabaseFactory.getConnection().use { connection ->
+                connection.prepareStatement(sql).use { statement ->
+                    statement.setInt(1, id)
+                    statement.setDouble(2, lat)
+                    statement.setDouble(3, lon)
+                    statement.executeUpdate()
+                }
+            }
+        } catch (e: SQLException) {
+            println("Error in createUserLocation: ${e.message}")
+        }
+    }
 
     suspend fun setUser(userResponse: UserResponse) = withContext(Dispatchers.IO) {
         val hash = Password.hash(userResponse.password).withArgon2().result
@@ -164,6 +180,9 @@ class UserDao {
     suspend fun deleteUser(id: Int) = withContext(Dispatchers.IO) {
 
         val userSql = "DELETE FROM users WHERE id = ?"
+        val requestSql = "DELETE FROM friend_requests WHERE userId = ? OR friendId = ?"
+        val friendsSql = "DELETE FROM friends WHERE userId = ? OR friendId = ?"
+        val locationSql = "DELETE FROM user_locations WHERE userId = ?"
         val reportSql = "DELETE FROM reports WHERE userId = ?"
         val contactSql = "DELETE FROM emergency_contacts WHERE user_id = ?"
         val nullForeigns = "UPDATE emergency_contacts SET trusted_id = NULL WHERE trusted_id = ?"
@@ -172,6 +191,23 @@ class UserDao {
         DatabaseFactory.getConnection().use { connection ->
             connection.autoCommit = false
             try {
+                //delete any friend Requests
+                connection.prepareStatement(requestSql).use { statement ->
+                    statement.setInt(1, id)
+                    statement.setInt(2, id)
+                    statement.executeUpdate()
+                }
+                //delete friends
+                connection.prepareStatement(friendsSql).use { statement ->
+                    statement.setInt(1, id)
+                    statement.setInt(2, id)
+                    statement.executeUpdate()
+                }
+                //delete location
+                connection.prepareStatement(locationSql).use { statement ->
+                    statement.setInt(1, id)
+                    statement.executeUpdate()
+                }
                 //null the foreigns
                 connection.prepareStatement(nullForeigns).use { statement ->
                     statement.setInt(1, id)
@@ -730,8 +766,21 @@ class UserDao {
 
             friends
         }
-
-
+    suspend fun updateLocation(id: Int, lat: Double, lon: Double) = withContext(Dispatchers.IO) {
+        val updateStatus = "UPDATE user_locations SET lat = ?, lon = ? WHERE userId = ?"
+        DatabaseFactory.getConnection().use { connection ->
+            try {
+                connection.prepareStatement(updateStatus).use { statement ->
+                    statement.setDouble(1, lat)
+                    statement.setDouble(2, lon)
+                    statement.setInt(3, id)
+                    statement.executeUpdate()
+                }
+            } catch (e: SQLException) {
+                println("Error in setLocation: ${e.message}")
+            }
+        }
+    }
     }
 
 
