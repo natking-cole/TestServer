@@ -609,10 +609,13 @@ class UserDao {
                     val result = query.executeQuery()
 
                     result.use {
-                        userLocation = Location(
-                            lat = result.getDouble("lat"),
-                            lon = result.getDouble("lon")
-                        )
+                        if(result.next()){
+                            userLocation = Location(
+                                lat = result.getDouble("lat"),
+                                lon = result.getDouble("lon")
+                            )
+                        }
+
                     }
                 }
             }
